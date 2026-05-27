@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You, My Love ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --neon-pink: #ff2d78;
+  --deep-rose: #c0134e;
+  --crimson: #8b0030;
+  --neon-purple: #bf00ff;
+  --deep-purple: #4a0072;
+  --midnight: #0d0010;
+  --black: #060009;
+  --glass-bg: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,45,120,0.2);
+  --glow-pink: 0 0 20px rgba(255,45,120,0.6), 0 0 60px rgba(255,45,120,0.3);
+  --glow-purple: 0 0 20px rgba(191,0,255,0.6), 0 0 60px rgba(191,0,255,0.3);
+  --text-primary: #fff0f5;
+  --text-muted: rgba(255,200,220,0.7);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Cormorant Garamond', serif;
+  background: var(--black);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+#cursor {
+  width: 12px; height: 12px;
+  background: var(--neon-pink);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999;
+  transition: transform 0.1s;
+  box-shadow: var(--glow-pink);
+}
+#cursor-trail {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(255,45,120,0.5);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9998;
+  transition: all 0.18s ease;
+}
+
+/* ── CANVAS PARTICLES ── */
+#heartCanvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+
+/* ── GRADIENT BG ── */
+.gradient-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.18;
+  pointer-events: none;
+  z-index: 0;
+  animation: orbFloat 12s ease-in-out infinite;
+}
+.orb1 { width: 600px; height: 600px; background: var(--neon-pink); top: -200px; left: -200px; animation-delay: 0s; }
+.orb2 { width: 500px; height: 500px; background: var(--neon-purple); bottom: -200px; right: -150px; animation-delay: -4s; }
+.orb3 { width: 400px; height: 400px; background: var(--deep-rose); top: 40%; left: 50%; animation-delay: -8s; }
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(40px,-30px) scale(1.05); }
+  66% { transform: translate(-20px,50px) scale(0.95); }
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::after {
+  content: ''; position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 1; opacity: 0.4;
+}
+
+/* ── GLASSMORPHISM CARD ── */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  border-radius: 24px;
+}
+
+/* ── MUSIC PLAYER ── */
+#musicBtn {
+  position: fixed; bottom: 24px; right: 24px;
+  width: 52px; height: 52px;
+  border-radius: 50%; border: none;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+  color: white; font-size: 20px;
+  cursor: pointer; z-index: 1000;
+  box-shadow: var(--glow-pink);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s;
+  animation: heartbeat 2s ease-in-out infinite;
+}
+#musicBtn:hover { transform: scale(1.15); }
+@keyframes heartbeat {
+  0%,100% { transform: scale(1); }
+  14% { transform: scale(1.1); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.08); }
+  70% { transform: scale(1); }
+}
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; position: relative; z-index: 2;
+  padding: 40px 20px;
+}
+.hero-label {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(14px, 3vw, 18px);
+  color: var(--neon-pink);
+  letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 16px;
+  opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 8vw, 90px);
+  font-weight: 700; line-height: 1.1;
+  background: linear-gradient(135deg, #fff 0%, var(--neon-pink) 50%, var(--neon-purple) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 24px;
+  opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+}
+.typewriter-wrap {
+  min-height: 60px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(16px, 3vw, 22px);
+  font-style: italic;
+  color: var(--text-muted);
+  margin-bottom: 40px;
+  opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+}
+#typewriter { border-right: 2px solid var(--neon-pink); padding-right: 4px; }
+.hero-cta {
+  display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  opacity: 0; animation: fadeUp 0.8s 1s forwards;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── NEON BUTTONS ── */
+.btn-neon {
+  padding: 14px 36px; border: none; border-radius: 50px;
+  font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 600;
+  cursor: pointer; position: relative; overflow: hidden;
+  transition: all 0.3s ease; text-decoration: none; display: inline-block;
+  letter-spacing: 1px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+  color: white;
+  box-shadow: var(--glow-pink);
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 40px rgba(255,45,120,0.8), 0 0 80px rgba(255,45,120,0.4); }
+.btn-outline {
+  background: transparent;
+  color: var(--neon-pink);
+  border: 1.5px solid var(--neon-pink);
+}
+.btn-outline:hover { background: rgba(255,45,120,0.1); transform: translateY(-3px); box-shadow: var(--glow-pink); }
+.btn-neon::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.4s;
+}
+.btn-neon:hover::before { transform: translateX(100%); }
+
+/* ── SCROLL REVEAL ── */
+.reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16,1,0.3,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── SECTION BASE ── */
+section { position: relative; z-index: 2; padding: 100px 20px; }
+.section-inner { max-width: 1100px; margin: 0 auto; }
+.section-label {
+  font-family: 'Dancing Script', cursive;
+  font-size: 18px; color: var(--neon-pink);
+  letter-spacing: 3px; display: block; margin-bottom: 10px; text-align: center;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 5vw, 56px);
+  text-align: center; margin-bottom: 60px;
+  background: linear-gradient(135deg, #fff, var(--neon-pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* ── COUNTDOWN ── */
+#countdown { padding: 60px 20px; }
+.countdown-grid { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+.count-box {
+  text-align: center; padding: 30px 28px;
+  min-width: 110px;
+}
+.count-num {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 7vw, 64px); font-weight: 700;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  line-height: 1;
+}
+.count-label { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-top: 8px; }
+
+/* ── GALLERY ── */
+.gallery-slider { position: relative; overflow: hidden; border-radius: 20px; }
+.gallery-track { display: flex; transition: transform 0.7s cubic-bezier(0.77,0,0.18,1); }
+.gallery-slide {
+  min-width: 100%; height: 420px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 80px;
+  position: relative; overflow: hidden; border-radius: 20px;
+}
+.gallery-slide .slide-bg {
+  position: absolute; inset: 0; background-size: cover; background-position: center;
+  filter: blur(0px); transition: filter 0.4s;
+}
+.gallery-slide .slide-content {
+  position: relative; z-index: 2; text-align: center; padding: 40px;
+}
+.gallery-slide .slide-content h3 {
+  font-family: 'Playfair Display', serif; font-size: clamp(22px, 4vw, 38px);
+  color: white; text-shadow: 0 2px 20px rgba(0,0,0,0.8); margin-bottom: 10px;
+}
+.gallery-slide .slide-content p { color: rgba(255,255,255,0.8); font-size: 16px; font-style: italic; }
+.gallery-nav { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+.gallery-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,45,120,0.3); border: none; cursor: pointer; transition: all 0.3s;
+}
+.gallery-dot.active { background: var(--neon-pink); width: 24px; border-radius: 4px; box-shadow: var(--glow-pink); }
+.gallery-arrows { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.gallery-arrow {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255,45,120,0.15); border: 1.5px solid var(--glass-border);
+  color: white; font-size: 18px; cursor: pointer; transition: all 0.3s;
+}
+.gallery-arrow:hover { background: var(--neon-pink); box-shadow: var(--glow-pink); }
+
+/* ── LOVE NOTES ── */
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.love-note {
+  padding: 36px 28px; text-align: center; position: relative;
+  transition: transform 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+}
+.love-note:hover { transform: translateY(-8px) rotate(-1deg); box-shadow: var(--glow-pink); }
+.note-icon { font-size: 40px; margin-bottom: 16px; display: block; }
+.note-title { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 10px; color: white; }
+.note-text { font-size: 15px; font-style: italic; color: var(--text-muted); line-height: 1.7; }
+
+/* ── REASONS ── */
+.reasons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.reason-card {
+  padding: 28px 20px; text-align: center;
+  transition: all 0.3s; cursor: default;
+  border-radius: 20px;
+}
+.reason-card:hover { transform: scale(1.05); box-shadow: var(--glow-purple); }
+.reason-num {
+  font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 700;
+  color: rgba(255,45,120,0.2); line-height: 1; margin-bottom: 8px;
+}
+.reason-text { font-size: 14px; font-style: italic; color: var(--text-muted); line-height: 1.6; }
+
+/* ── SECRET MESSAGE ── */
+#secret-section { text-align: center; }
+.secret-lock {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+  border: none; font-size: 40px; cursor: pointer; margin: 0 auto 30px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--glow-pink);
+  transition: transform 0.3s;
+  animation: heartbeat 2s ease-in-out infinite;
+}
+.secret-lock:hover { transform: scale(1.1); }
+.secret-message { display: none; }
+.secret-message.revealed { display: block; animation: fadeUp 0.8s forwards; }
+.secret-text {
+  font-family: 'Playfair Display', serif; font-size: clamp(18px, 4vw, 32px);
+  font-style: italic; line-height: 1.8; color: white;
+  padding: 40px;
+}
+
+/* ── TIMELINE ── */
+.timeline { position: relative; padding: 0 20px; }
+.timeline::before {
+  content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
+  width: 2px; background: linear-gradient(to bottom, transparent, var(--neon-pink), var(--neon-purple), transparent);
+  transform: translateX(-50%);
+}
+.timeline-item { display: flex; justify-content: flex-end; padding-right: calc(50% + 40px); margin-bottom: 50px; position: relative; }
+.timeline-item:nth-child(even) { justify-content: flex-start; padding-right: 0; padding-left: calc(50% + 40px); }
+.timeline-dot {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  width: 16px; height: 16px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+  box-shadow: var(--glow-pink); top: 24px;
+}
+.timeline-card { max-width: 340px; padding: 28px; }
+.timeline-date { font-family: 'Dancing Script', cursive; font-size: 20px; color: var(--neon-pink); margin-bottom: 8px; }
+.timeline-title { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 8px; }
+.timeline-text { font-size: 14px; font-style: italic; color: var(--text-muted); line-height: 1.7; }
+
+/* ── DREAMS ── */
+.dreams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.dream-card { padding: 36px 28px; text-align: center; }
+.dream-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+.dream-title { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 10px; }
+.dream-text { font-size: 14px; font-style: italic; color: var(--text-muted); line-height: 1.7; }
+
+/* ── LOVE GAME ── */
+#love-game { text-align: center; }
+.game-question { font-family: 'Playfair Display', serif; font-size: clamp(20px, 4vw, 30px); margin-bottom: 30px; }
+.game-options { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.game-opt {
+  padding: 14px 28px; border-radius: 50px;
+  background: rgba(255,45,120,0.1); border: 1.5px solid rgba(255,45,120,0.3);
+  color: white; font-size: 15px; cursor: pointer; transition: all 0.3s;
+  font-family: 'Cormorant Garamond', serif;
+}
+.game-opt:hover { background: rgba(255,45,120,0.25); box-shadow: var(--glow-pink); }
+.game-opt.correct { background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple)); box-shadow: var(--glow-pink); }
+.game-opt.wrong { background: rgba(80,0,30,0.5); border-color: rgba(255,0,50,0.3); }
+#game-result { margin-top: 20px; font-family: 'Dancing Script', cursive; font-size: 26px; min-height: 40px; }
+#game-score { margin-top: 10px; color: var(--neon-pink); font-size: 18px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(6,0,9,0.85); backdrop-filter: blur(10px);
+  z-index: 5000; display: none; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.4s;
+}
+.modal-overlay.active { display: flex; }
+.modal-overlay.visible { opacity: 1; }
+.modal-box { max-width: 480px; width: 90%; padding: 50px 40px; text-align: center; position: relative; }
+.modal-close {
+  position: absolute; top: 16px; right: 20px;
+  background: none; border: none; color: var(--text-muted);
+  font-size: 24px; cursor: pointer; transition: color 0.2s;
+}
+.modal-close:hover { color: var(--neon-pink); }
+.modal-icon { font-size: 60px; margin-bottom: 20px; display: block; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 30px; margin-bottom: 16px; }
+.modal-text { font-size: 16px; font-style: italic; color: var(--text-muted); line-height: 1.8; }
+
+/* ── CONFETTI ── */
+.confetti-particle {
+  position: fixed; pointer-events: none; z-index: 9997;
+  width: 8px; height: 8px; border-radius: 2px;
+  animation: confettiFall 2.5s ease-in forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ── FOOTER ── */
+footer {
+  position: relative; z-index: 2; text-align: center; padding: 60px 20px;
+  border-top: 1px solid rgba(255,45,120,0.1);
+}
+.footer-quote {
+  font-family: 'Playfair Display', serif; font-size: clamp(18px, 3vw, 26px);
+  font-style: italic; color: var(--text-muted); line-height: 1.8; max-width: 600px; margin: 0 auto 24px;
+}
+.footer-heart { font-size: 32px; animation: heartbeat 2s ease-in-out infinite; display: inline-block; }
+.footer-credit { font-size: 13px; color: rgba(255,180,200,0.4); margin-top: 20px; letter-spacing: 2px; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 16px 32px; display: flex; align-items: center; justify-content: space-between;
+  background: rgba(6,0,9,0); transition: background 0.4s;
+}
+nav.scrolled { background: rgba(6,0,9,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,45,120,0.1); }
+.nav-logo { font-family: 'Dancing Script', cursive; font-size: 26px; color: var(--neon-pink); text-decoration: none; }
+.nav-links { display: flex; gap: 28px; list-style: none; }
+.nav-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; letter-spacing: 1px; transition: color 0.3s; }
+.nav-links a:hover { color: var(--neon-pink); }
+
+/* ── SCROLL PROGRESS ── */
+#progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple)); z-index: 9999; width: 0%; transition: width 0.1s; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  .timeline::before { left: 20px; }
+  .timeline-item, .timeline-item:nth-child(even) { justify-content: flex-start; padding: 0 0 0 52px; }
+  .timeline-dot { left: 20px; }
+  .nav-links { display: none; }
+}
+
+/* ── LOVE MESSAGE POPUP ── */
+#love-popup { text-align: center; }
+.love-msg-btn { font-size: 16px; }
+#revealed-msg { max-height: 0; overflow: hidden; transition: max-height 1s ease; }
+#revealed-msg.open { max-height: 500px; }
+.revealed-msg-inner { padding: 36px; margin-top: 24px; }
+.revealed-msg-text { font-family: 'Playfair Display', serif; font-size: clamp(16px, 3vw, 22px); font-style: italic; line-height: 1.9; }
+
+/* ── FLOATING HEARTS DECORATION ── */
+.float-heart {
+  position: fixed; pointer-events: none; z-index: 1;
+  font-size: 20px; animation: floatHeart linear infinite;
+  opacity: 0;
+}
+@keyframes floatHeart {
+  0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.2; }
+  100% { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+<div id="progress-bar"></div>
+<canvas id="heartCanvas"></canvas>
+<div class="gradient-orb orb1"></div>
+<div class="gradient-orb orb2"></div>
+<div class="gradient-orb orb3"></div>
+
+<!-- MUSIC -->
+<button id="musicBtn" title="Toggle Music" onclick="toggleMusic()">🎵</button>
+<audio id="bgMusic" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+</audio>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Our Love ❤️</a>
+  <ul class="nav-links">
+    <li><a href="#gallery">Memories</a></li>
+    <li><a href="#reasons">Why You</a></li>
+    <li><a href="#timeline">Our Story</a></li>
+    <li><a href="#dreams">Dreams</a></li>
+    <li><a href="#game">Our Game</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <span class="hero-label">✨ A love letter just for you ✨</span>
+  <h1 class="hero-title">My Heart,<br>My Sauu </h1>
+  <div class="typewriter-wrap"><span id="typewriter"></span></div>
+  <div class="hero-cta">
+    <button class="btn-neon btn-primary" onclick="openModal('love-modal')">Read My Message 💌</button>
+    <button class="btn-neon btn-outline" onclick="confettiBurst()">Celebrate Us 🎉</button>
+  </div>
+</section>
+
+<!-- COUNTDOWN -->
+<section id="countdown">
+  <div class="section-inner reveal">
+    <span class="section-label">every second counts</span>
+    <h2 class="section-title">Time We've Spent Together</h2>
+    <div class="countdown-grid">
+      <div class="count-box glass"><div class="count-num" id="cnt-years">0</div><div class="count-label">Years</div></div>
+      <div class="count-box glass"><div class="count-num" id="cnt-months">0</div><div class="count-label">Months</div></div>
+      <div class="count-box glass"><div class="count-num" id="cnt-days">0</div><div class="count-label">Days</div></div>
+      <div class="count-box glass"><div class="count-num" id="cnt-hours">0</div><div class="count-label">Hours</div></div>
+      <div class="count-box glass"><div class="count-num" id="cnt-mins">0</div><div class="count-label">Minutes</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-inner reveal">
+    <span class="section-label">captured moments</span>
+    <h2 class="section-title">Our Memories</h2>
+    <div class="gallery-slider glass">
+      <div class="gallery-track" id="galleryTrack">
+        <div class="gallery-slide" style="background: linear-gradient(135deg, #1a0010, #3d0030);">
+          <div class="slide-content"><div style="font-size:80px;margin-bottom:20px;">🌹</div><h3>The Day We Met</h3><p>A moment that changed everything forever...</p></div>
+        </div>
+        <div class="gallery-slide" style="background: linear-gradient(135deg, #0d0025, #2d0045);">
+          <div class="slide-content"><div style="font-size:80px;margin-bottom:20px;">🌙</div><h3>Our First Night Out</h3><p>Stars had nothing on your eyes that night</p></div>
+        </div>
+        <div class="gallery-slide" style="background: linear-gradient(135deg, #1a000a, #400020);">
+          <div class="slide-content"><div style="font-size:80px;margin-bottom:20px;">💃</div><h3>Dancing Together</h3><p>I never wanted the song to end</p></div>
+        </div>
+        <div class="gallery-slide" style="background: linear-gradient(135deg, #050020, #1a003d);">
+          <div class="slide-content"><div style="font-size:80px;margin-bottom:20px;">🌅</div><h3>Watching Sunrises</h3><p>Every dawn more beautiful with you beside me</p></div>
+        </div>
+        <div class="gallery-slide" style="background: linear-gradient(135deg, #1a0010, #2a0040);">
+          <div class="slide-content"><div style="font-size:80px;margin-bottom:20px;">☕</div><h3>Lazy Sundays</h3><p>Coffee tastes better when you're across from me</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="gallery-arrows">
+      <button class="gallery-arrow glass" onclick="slideGallery(-1)">←</button>
+      <button class="gallery-arrow glass" onclick="slideGallery(1)">→</button>
+    </div>
+    <div class="gallery-nav" id="galleryNav"></div>
+  </div>
+</section>
+
+<!-- LOVE NOTES -->
+<section id="notes">
+  <div class="section-inner reveal">
+    <span class="section-label">from my heart to yours</span>
+    <h2 class="section-title">Love Notes</h2>
+    <div class="notes-grid">
+      <div class="love-note glass" onclick="openNoteModal(0)">
+        <span class="note-icon">💌</span>
+        <div class="note-title">Good Morning Note</div>
+        <div class="note-text">The first thought of every day is your smile...</div>
+      </div>
+      <div class="love-note glass" onclick="openNoteModal(1)">
+        <span class="note-icon">🌹</span>
+        <div class="note-title">Midnight Thoughts</div>
+        <div class="note-text">When the world is quiet, you're all I think about...</div>
+      </div>
+      <div class="love-note glass" onclick="openNoteModal(2)">
+        <span class="note-icon">✨</span>
+        <div class="note-title">Why You're Magic</div>
+        <div class="note-text">You make ordinary moments feel like fairytales...</div>
+      </div>
+      <div class="love-note glass" onclick="openNoteModal(3)">
+        <span class="note-icon">🦋</span>
+        <div class="note-title">Promise Letter</div>
+        <div class="note-text">Every promise I've ever made, I'll keep just for you...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REASONS -->
+<section id="reasons">
+  <div class="section-inner reveal">
+    <span class="section-label">because you asked</span>
+    <h2 class="section-title">Reasons I Love You</h2>
+    <div class="reasons-grid">
+      <div class="reason-card glass"><div class="reason-num">01</div><div class="reason-text">Your laugh is the best sound in the universe</div></div>
+      <div class="reason-card glass"><div class="reason-num">02</div><div class="reason-text">The way your eyes light up when you're excited</div></div>
+      <div class="reason-card glass"><div class="reason-num">03</div><div class="reason-text">How you make everyone around you feel special</div></div>
+      <div class="reason-card glass"><div class="reason-num">04</div><div class="reason-text">Your kindness that asks for nothing in return</div></div>
+      <div class="reason-card glass"><div class="reason-num">05</div><div class="reason-text">The way you hold my hand like it's precious</div></div>
+      <div class="reason-card glass"><div class="reason-num">06</div><div class="reason-text">Your strength when things get hard</div></div>
+      <div class="reason-card glass"><div class="reason-num">07</div><div class="reason-text">How safe I feel in your presence</div></div>
+      <div class="reason-card glass"><div class="reason-num">08</div><div class="reason-text">Everything you don't even realize about yourself</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECRET MESSAGE -->
+<section id="secret-section">
+  <div class="section-inner reveal" style="text-align:center;">
+    <span class="section-label">🔒 something only for you</span>
+    <h2 class="section-title">A Secret Just For You</h2>
+    <button class="secret-lock" id="secretBtn" onclick="revealSecret()">🔒</button>
+    <div id="secret-message" class="secret-message glass" style="max-width:640px;margin:0 auto;">
+      <div class="secret-text" id="secretText"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="section-inner reveal">
+    <span class="section-label">written in stars</span>
+    <h2 class="section-title">Our Story</h2>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card glass">
+          <div class="timeline-date">💫 The Beginning</div>
+          <div class="timeline-title">We Found Each Other</div>
+          <div class="timeline-text">Of all the billions of people in this world, somehow the universe conspired to bring us together. That was not coincidence — it was destiny.</div>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card glass">
+          <div class="timeline-date">🌹 First Feelings</div>
+          <div class="timeline-title">I Started Falling</div>
+          <div class="timeline-text">I remember the exact moment I realized I was falling for you. I tried to stop it and I'm so glad I couldn't.</div>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card glass">
+          <div class="timeline-date">❤️ Official</div>
+          <div class="timeline-title">We Became Us</div>
+          <div class="timeline-text">The day you said yes changed the color of every day that came after. Life upgraded to full HD.</div>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card glass">
+          <div class="timeline-date">🌙 Growing</div>
+          <div class="timeline-title">Every Day, More</div>
+          <div class="timeline-text">I thought I knew the limits of love. You keep proving me wrong, beautifully, endlessly.</div>
+        </div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card glass">
+          <div class="timeline-date">∞ Forever</div>
+          <div class="timeline-title">Still Writing This</div>
+          <div class="timeline-text">Our best chapters haven't been written yet. I can't wait to live every single one of them with you.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DREAMS -->
+<section id="dreams">
+  <div class="section-inner reveal">
+    <span class="section-label">our tomorrow</span>
+    <h2 class="section-title">Future Dreams Together</h2>
+    <div class="dreams-grid">
+      <div class="dream-card glass"><span class="dream-icon">✈️</span><div class="dream-title">Explore the World</div><div class="dream-text">Every country is a new adventure, every city a new memory waiting to be made with you</div></div>
+      <div class="dream-card glass"><span class="dream-icon">🏡</span><div class="dream-title">Build Our Home</div><div class="dream-text">A cozy place that smells like us, where every corner holds a laugh or a kiss</div></div>
+      <div class="dream-card glass"><span class="dream-icon">🌱</span><div class="dream-title">Grow Together</div><div class="dream-text">To become the best versions of ourselves, hand in hand, step by step</div></div>
+      <div class="dream-card glass"><span class="dream-icon">🌟</span><div class="dream-title">Chase Every Dream</div><div class="dream-text">Your dreams become my mission. I'll be your biggest cheerleader, always</div></div>
+      <div class="dream-card glass"><span class="dream-icon">👴👵</span><div class="dream-title">Grow Old Together</div><div class="dream-text">Still holding hands at 80, still laughing at our own jokes, still deeply in love</div></div>
+      <div class="dream-card glass"><span class="dream-icon">💫</span><div class="dream-title">Create Our Legacy</div><div class="dream-text">A love story so beautiful, people will tell it for generations to come</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOVE GAME -->
+<section id="game">
+  <div class="section-inner reveal">
+    <span class="section-label">test your heart</span>
+    <h2 class="section-title">The Love Quiz 💕</h2>
+    <div class="glass" style="padding:50px 40px;max-width:640px;margin:0 auto;text-align:center;">
+      <div id="game-container">
+        <div class="game-question" id="game-q">Loading your love quiz...</div>
+        <div class="game-options" id="game-opts"></div>
+        <div id="game-result"></div>
+        <div id="game-score"></div>
+        <button class="btn-neon btn-primary" id="game-next" onclick="nextQuestion()" style="margin-top:24px;display:none;">Next Question →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOVE REVEAL -->
+<section id="love-popup">
+  <div class="section-inner reveal" style="text-align:center;">
+    <span class="section-label">press play on love</span>
+    <h2 class="section-title">A Message From My Heart</h2>
+    <button class="btn-neon btn-primary love-msg-btn" onclick="revealLoveMsg()">Reveal My Message 💖</button>
+    <div id="revealed-msg">
+      <div class="revealed-msg-inner glass">
+        <p class="revealed-msg-text" id="love-msg-text"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-quote">
+    "In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine."
+  </div>
+  <div class="footer-heart">❤️</div>
+  <div class="footer-credit">MADE WITH INFINITE LOVE · JUST FOR YOU · ALWAYS</div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="love-modal" onclick="closeModal(event,'love-modal')">
+  <div class="modal-box glass">
+    <button class="modal-close" onclick="closeModalDirect('love-modal')">×</button>
+    <span class="modal-icon">💌</span>
+    <h3 class="modal-title">My Dearest Love</h3>
+    <p class="modal-text">Every day with you is a blessing I don't take for granted. You are the song stuck in my heart, the warmth in my coldest moments, the reason my eyes light up. I love you more than words could ever hold — but I'll spend my whole life trying to show you.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="note-modal" onclick="closeModal(event,'note-modal')">
+  <div class="modal-box glass">
+    <button class="modal-close" onclick="closeModalDirect('note-modal')">×</button>
+    <span class="modal-icon" id="note-modal-icon">💌</span>
+    <h3 class="modal-title" id="note-modal-title">Note Title</h3>
+    <p class="modal-text" id="note-modal-text">Note text here.</p>
+  </div>
+</div>
+
+<script>
+// ─── CURSOR ───
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+let mx = 0, my = 0, tx = 0, ty = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 6 + 'px';
+  cursor.style.top = my - 6 + 'px';
+});
+function animCursor() {
+  tx += (mx - tx) * 0.12; ty += (my - ty) * 0.12;
+  trail.style.left = tx - 18 + 'px'; trail.style.top = ty - 18 + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+// ─── PROGRESS BAR ───
+window.addEventListener('scroll', () => {
+  const h = document.body.scrollHeight - window.innerHeight;
+  document.getElementById('progress-bar').style.width = (window.scrollY / h * 100) + '%';
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ─── CANVAS HEARTS ───
+const canvas = document.getElementById('heartCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = canvas.height + 20;
+    this.size = Math.random() * 12 + 6;
+    this.speedY = -(Math.random() * 1.2 + 0.4);
+    this.speedX = (Math.random() - 0.5) * 0.8;
+    this.opacity = Math.random() * 0.5 + 0.1;
+    this.char = ['❤️','💕','💗','💖','💓','✨'][Math.floor(Math.random()*6)];
+    this.rot = Math.random() * Math.PI * 2;
+    this.rotSpeed = (Math.random() - 0.5) * 0.02;
+  }
+  update() {
+    this.y += this.speedY; this.x += this.speedX;
+    this.rot += this.rotSpeed; this.opacity -= 0.0015;
+    if (this.y < -30 || this.opacity <= 0) this.reset();
+  }
+  draw() {
+    ctx.save(); ctx.globalAlpha = this.opacity;
+    ctx.font = this.size + 'px serif';
+    ctx.translate(this.x, this.y); ctx.rotate(this.rot);
+    ctx.fillText(this.char, -this.size/2, this.size/2);
+    ctx.restore();
+  }
+}
+for (let i = 0; i < 28; i++) {
+  const p = new Particle();
+  p.y = Math.random() * canvas.height;
+  particles.push(p);
+}
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+// ─── TYPEWRITER ───
+const lines = [
+  "You are my favorite notification ❤️",
+  "Every love story is beautiful, but ours is my favorite 💕",
+  "With you, even ordinary days feel magical ✨",
+  "You are the poem I never knew how to write 🌹",
+  "My heart chose you, and it will always choose you 💖"
+];
+let lineIdx = 0, charIdx = 0, typing = true;
+const tw = document.getElementById('typewriter');
+function typeLoop() {
+  if (typing) {
+    tw.textContent = lines[lineIdx].slice(0, charIdx++);
+    if (charIdx > lines[lineIdx].length) { typing = false; setTimeout(typeLoop, 2200); return; }
+  } else {
+    tw.textContent = lines[lineIdx].slice(0, charIdx--);
+    if (charIdx < 0) { typing = true; charIdx = 0; lineIdx = (lineIdx + 1) % lines.length; setTimeout(typeLoop, 400); return; }
+  }
+  setTimeout(typeLoop, typing ? 55 : 28);
+}
+typeLoop();
+
+// ─── SCROLL REVEAL ───
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ─── COUNTDOWN ───
+const startDate = new Date('2008-11-08T00:00:00');
+function updateCountdown() {
+  const now = new Date(), diff = now - startDate;
+  const totalSecs = diff / 1000;
+  const years = Math.floor(totalSecs / (365.25*24*3600));
+  const months = Math.floor((totalSecs % (365.25*24*3600)) / (30.44*24*3600));
+  const days = Math.floor((totalSecs % (30.44*24*3600)) / (24*3600));
+  const hours = Math.floor((totalSecs % (24*3600)) / 3600);
+  const mins = Math.floor((totalSecs % 3600) / 60);
+  document.getElementById('cnt-years').textContent = years;
+  document.getElementById('cnt-months').textContent = months;
+  document.getElementById('cnt-days').textContent = days;
+  document.getElementById('cnt-hours').textContent = hours;
+  document.getElementById('cnt-mins').textContent = mins;
+}
+updateCountdown(); setInterval(updateCountdown, 30000);
+
+// ─── GALLERY ───
+let galleryIdx = 0;
+const slides = document.querySelectorAll('.gallery-slide');
+const track = document.getElementById('galleryTrack');
+const navEl = document.getElementById('galleryNav');
+slides.forEach((_,i) => {
+  const dot = document.createElement('button');
+  dot.className = 'gallery-dot' + (i===0?' active':'');
+  dot.onclick = () => goSlide(i); navEl.appendChild(dot);
+});
+function goSlide(n) {
+  galleryIdx = (n + slides.length) % slides.length;
+  track.style.transform = `translateX(-${galleryIdx*100}%)`;
+  document.querySelectorAll('.gallery-dot').forEach((d,i) => d.classList.toggle('active', i===galleryIdx));
+}
+function slideGallery(dir) { goSlide(galleryIdx + dir); }
+setInterval(() => goSlide(galleryIdx + 1), 5000);
+
+// ─── MUSIC ───
+let playing = false;
+function toggleMusic() {
+  const audio = document.getElementById('bgMusic');
+  const btn = document.getElementById('musicBtn');
+  if (playing) { audio.pause(); btn.textContent = '🎵'; }
+  else { audio.play().catch(()=>{}); btn.textContent = '⏸'; }
+  playing = !playing;
+}
+
+// ─── LOVE NOTES ───
+const noteData = [
+  { icon:'💌', title:'Good Morning Note', text:'Every morning I wake up grateful, because somewhere in this world there is you. Your smile is the first thought that makes today worth starting. I hope your morning is as warm and beautiful as you are.' },
+  { icon:'🌹', title:'Midnight Thoughts', text:'It\'s late and the world is sleeping, but my thoughts only find you. I replay your laugh, your voice, the way you look at me — and I smile in the dark. You live rent-free in my heart and I never want you to leave.' },
+  { icon:'✨', title:'Why You\'re Magic', text:'You have this rare gift of making everything better just by being there. A bad day softens when I hear your voice. Ordinary places become special when you\'re with me. You are genuinely, undeniably magical.' },
+  { icon:'🦋', title:'Promise Letter', text:'I promise to love you on your best days and on your hardest. To choose you when it\'s easy and when it\'s difficult. To be your safe place, your loudest cheerleader, your calmest harbor. This is my forever promise to you.' }
+];
+function openNoteModal(i) {
+  document.getElementById('note-modal-icon').textContent = noteData[i].icon;
+  document.getElementById('note-modal-title').textContent = noteData[i].title;
+  document.getElementById('note-modal-text').textContent = noteData[i].text;
+  openModal('note-modal');
+}
+
+// ─── MODALS ───
+function openModal(id) {
+  const el = document.getElementById(id);
+  el.style.display = 'flex';
+  requestAnimationFrame(() => el.classList.add('visible'));
+}
+function closeModal(e, id) {
+  if (e.target === document.getElementById(id)) closeModalDirect(id);
+}
+function closeModalDirect(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('visible');
+  setTimeout(() => el.style.display = 'none', 400);
+}
+
+// ─── SECRET ───
+let secretRevealed = false;
+const secretMessages = [
+  "I knew you were different the first time I saw you smile. Not just pretty — there was something in it that made the whole world feel softer. I've been in love with that smile ever since, and every day it only grows deeper.",
+  "If I could write a letter to my younger self, I'd just say: 'Wait. She's coming. She's worth every heartbreak that came before. She is everything.'",
+  "You are home. Not a place — a feeling. That peaceful, warm, everything-is-okay feeling. I feel it whenever I'm with you. You are my favorite place on earth."
+];
+function revealSecret() {
+  if (!secretRevealed) {
+    const btn = document.getElementById('secretBtn');
+    btn.textContent = '💖';
+    const msg = document.getElementById('secret-message');
+    const txt = document.getElementById('secretText');
+    txt.textContent = secretMessages[Math.floor(Math.random() * secretMessages.length)];
+    msg.classList.add('revealed');
+    secretRevealed = true;
+    confettiBurst();
+  }
+}
+
+// ─── CONFETTI ───
+function confettiBurst() {
+  const colors = ['#ff2d78','#bf00ff','#ff6eb4','#ff004c','#c800ff','#fff','#ffb3d1'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-particle';
+      c.style.cssText = `left:${Math.random()*100}vw;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*1.5}s;animation-delay:${Math.random()*0.5}s;transform:rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }, i * 20);
+  }
+}
+
+// ─── LOVE GAME ───
+const questions = [
+  { q:"What's the most powerful four-letter word?", opts:["Love","Time","Hope","Life"], ans:0 },
+  { q:"What do lovers share without saying a word?", opts:["Silence","A glance","A sigh","A touch"], ans:1 },
+  { q:"What grows stronger the more you give it away?", opts:["Money","Time","Love","Secrets"], ans:2 },
+  { q:"What's the language every heart understands?", opts:["Music","Art","Kindness","All of these ❤️"], ans:3 },
+  { q:"If love were a season, which would it be?", opts:["Autumn","Winter","Spring","Summer"], ans:2 },
+];
+let qIdx = 0, score = 0, answered = false;
+function loadQuestion() {
+  if (qIdx >= questions.length) {
+    document.getElementById('game-q').textContent = "Quiz Complete! 🎉";
+    document.getElementById('game-opts').innerHTML = '';
+    document.getElementById('game-result').textContent = score === questions.length ? "Perfect Score! You know love! 💖" : `You got ${score}/${questions.length}! Love wins always! ❤️`;
+    document.getElementById('game-next').style.display = 'none';
+    if (score >= 4) confettiBurst();
+    return;
+  }
+  const q = questions[qIdx]; answered = false;
+  document.getElementById('game-q').textContent = q.q;
+  document.getElementById('game-result').textContent = '';
+  document.getElementById('game-next').style.display = 'none';
+  const opts = document.getElementById('game-opts');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'game-opt'; btn.textContent = opt;
+    btn.onclick = () => {
+      if (answered) return; answered = true;
+      if (i === q.ans) {
+        btn.classList.add('correct');
+        document.getElementById('game-result').textContent = ['Perfect! 💖','Exactly right! 💕','You got it! ✨','Love wins! 🌹'][Math.floor(Math.random()*4)];
+        score++;
+      } else {
+        btn.classList.add('wrong');
+        opts.querySelectorAll('.game-opt')[q.ans].classList.add('correct');
+        document.getElementById('game-result').textContent = "Almost! The heart always knows 💫";
+      }
+      document.getElementById('game-next').style.display = 'inline-block';
+    };
+    opts.appendChild(btn);
+  });
+}
+function nextQuestion() { qIdx++; loadQuestion(); }
+loadQuestion();
+
+// ─── LOVE MESSAGE REVEAL ───
+const loveMessages = [
+  "I don't just love you for who you are. I love you for who I become when I'm with you. You make me braver, softer, better. You are the best thing that ever happened to my life, and I will never stop being grateful for you. Every day I love you a little more than I did the day before — and that feeling is the greatest gift I've ever been given.",
+  "If I searched every corner of the universe looking for my other half, I would always end up finding you. You are written into my story so deeply that the lines blur — I can't imagine a version of me that doesn't love you. And I never want to.",
+  "You are not just my person. You are my peace, my adventure, my home, my favorite hello and my hardest goodbye. You are the reason quiet moments feel full and loud moments feel grounded. You are everything, and I choose you — endlessly, completely, joyfully — every single day."
+];
+function revealLoveMsg() {
+  const msg = document.getElementById('revealed-msg');
+  const txt = document.getElementById('love-msg-text');
+  txt.textContent = loveMessages[Math.floor(Math.random() * loveMessages.length)];
+  msg.classList.add('open');
+  confettiBurst();
+}
+
+// ─── CLICK SPARKLE ───
+document.addEventListener('click', e => {
+  for (let i = 0; i < 6; i++) {
+    const spark = document.createElement('div');
+    spark.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;pointer-events:none;z-index:9996;font-size:${12+Math.random()*12}px;animation:confettiFall 1s ease-out forwards;transform:translate(${(Math.random()-0.5)*60}px,${(Math.random()-0.5)*60}px)`;
+    spark.textContent = ['❤️','💕','✨','💖','🌹','💫'][Math.floor(Math.random()*6)];
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 1000);
+  }
+});
+</script>
+</body>
+</html>
